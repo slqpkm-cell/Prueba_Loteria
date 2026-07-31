@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sugeridor Melate / Melate Retro</title>
+<style>
+:root{
+  --bg:#f4f6fa; --panel:#ffffff; --panel-2:#f0f3f9; --border:#d9e0ec;
+  --txt:#16202e; --txt-dim:#5d6b80; --accent:#0f7b57; --accent-2:#1565c0;
+  --warn:#a4571a; --danger:#b3261e; --shadow:0 1px 3px rgba(16,32,56,.09),0 6px 18px rgba(16,32,56,.06);
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0e1319; --panel:#161d26; --panel-2:#1d2632; --border:#2a3644;
+    --txt:#e6ecf3; --txt-dim:#95a3b6; --accent:#3ddc9a; --accent-2:#6cb6ff;
+    --warn:#e0a458; --danger:#ff7b72; --shadow:0 1px 3px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--txt);
+  font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:1.45rem;margin:0 0 2px;letter-spacing:-.01em}
+h2{font-size:1.05rem;margin:0 0 10px}
+h3{font-size:.88rem;margin:0 0 8px;color:var(--txt-dim);text-transform:uppercase;letter-spacing:.06em}
+p{margin:0 0 10px}
+a{color:var(--accent-2)}
+code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;background:var(--panel-2);padding:1px 5px;border-radius:5px;border:1px solid var(--border)}
+
+header.top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+.sub{color:var(--txt-dim);font-size:.9rem}
+
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:16px}
+.grid{display:grid;gap:16px}
+@media(min-width:820px){ .grid.c2{grid-template-columns:1fr 1fr} .grid.c3{grid-template-columns:repeat(3,1fr)} }
+
+.banner{border-left:4px solid var(--warn);background:var(--panel-2);border-radius:8px;padding:11px 13px;font-size:.87rem;color:var(--txt-dim);margin-bottom:16px}
+.banner strong{color:var(--txt)}
+
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:0}
+nav.tabs button{
+  background:none;border:none;border-bottom:2px solid transparent;color:var(--txt-dim);
+  padding:9px 13px;font:inherit;font-weight:600;font-size:.92rem;cursor:pointer;border-radius:8px 8px 0 0;
+}
+nav.tabs button:hover{color:var(--txt);background:var(--panel-2)}
+nav.tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+section.tab[hidden]{display:none}
+
+label.fld{display:block;font-size:.8rem;color:var(--txt-dim);font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+select,input[type=text],input[type=number],textarea{
+  width:100%;background:var(--panel-2);color:var(--txt);border:1px solid var(--border);
+  border-radius:9px;padding:8px 10px;font:inherit;
+}
+textarea{min-height:120px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--accent)}
+button.btn{
+  background:var(--accent);color:#04150f;border:none;border-radius:9px;padding:9px 15px;
+  font:inherit;font-weight:700;cursor:pointer;
+}
+@media (prefers-color-scheme: dark){ button.btn{color:#06201a} }
+button.btn:hover{filter:brightness(1.07)}
+button.btn:disabled{opacity:.5;cursor:not-allowed}
+button.ghost{background:var(--panel-2);color:var(--txt);border:1px solid var(--border);font-weight:600}
+button.small{padding:5px 10px;font-size:.83rem;border-radius:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1 1 160px;min-width:0}
+.row.tight>*{flex:0 0 auto}
+.spacer{height:12px}
+
+.ball{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:38px;height:38px;border-radius:50%;font-weight:800;font-size:.95rem;
+  color:#0c1116;background:var(--accent);flex:0 0 auto;
+}
+.ball.d0{background:#f2b544} .ball.d1{background:#5bc8f5} .ball.d2{background:#8fd66a}
+.ball.d3{background:#f28b82} .ball.d4{background:#c3a1f0} .ball.d5{background:#ffd7a0}
+.ball.sm{width:30px;height:30px;font-size:.82rem}
+.ball.extra{background:transparent;color:var(--txt);border:2px dashed var(--border)}
+.balls{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+
+table{width:100%;border-collapse:collapse;font-size:.87rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+th{color:var(--txt-dim);font-size:.76rem;text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.scroll-y{max-height:340px;overflow-y:auto}
+
+.bars{display:flex;flex-direction:column;gap:3px}
+.bar-row{display:grid;grid-template-columns:34px 1fr 86px;gap:8px;align-items:center;font-size:.82rem}
+.bar-track{background:var(--panel-2);border-radius:5px;height:15px;overflow:hidden;border:1px solid var(--border)}
+.bar-fill{display:block;height:100%;background:var(--accent);border-radius:4px 0 0 4px;min-width:2px}
+.bar-fill.alt{background:var(--accent-2)}
+.bar-lbl{color:var(--txt-dim);text-align:right;font-variant-numeric:tabular-nums}
+
+.combo{border:1px solid var(--border);border-radius:11px;padding:12px;background:var(--panel-2);margin-bottom:10px}
+.combo-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px;flex-wrap:wrap}
+.combo-meta{font-size:.78rem;color:var(--txt-dim);margin-top:9px;display:flex;gap:12px;flex-wrap:wrap}
+.tag{display:inline-block;background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:2px 9px;font-size:.75rem;color:var(--txt-dim);font-weight:600}
+.tag.ok{color:var(--accent);border-color:var(--accent)}
+.tag.sim{color:var(--warn);border-color:var(--warn)}
+
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.kpi div{background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:10px}
+.kpi b{display:block;font-size:1.3rem;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.kpi span{font-size:.75rem;color:var(--txt-dim);text-transform:uppercase;letter-spacing:.04em}
+
+.status{font-size:.85rem;color:var(--txt-dim)}
+.status.err{color:var(--danger)}
+.status.ok{color:var(--accent)}
+.muted{color:var(--txt-dim);font-size:.85rem}
+.hint{font-size:.79rem;color:var(--txt-dim);margin-top:4px}
+ul.tight{margin:0 0 10px;padding-left:18px}
+ul.tight li{margin-bottom:4px}
+.sel-nums{display:flex;flex-wrap:wrap;gap:4px}
+.sel-nums button{
+  width:34px;height:30px;border-radius:7px;border:1px solid var(--border);background:var(--panel-2);
+  color:var(--txt);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;padding:0;
+}
+.sel-nums button.fixed{background:var(--accent);color:#06201a;border-color:var(--accent)}
+.sel-nums button.excl{background:var(--danger);color:#fff;border-color:var(--danger);text-decoration:line-through}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div>
+    <h1>Sugeridor Melate &amp; Melate Retro</h1>
+    <div class="sub">Análisis estadístico de sorteos históricos y generación de combinaciones · 100 % en tu navegador</div>
+  </div>
+  <div style="flex:0 0 220px;max-width:240px">
+    <label class="fld" for="gameSel">Juego</label>
+    <select id="gameSel"></select>
+  </div>
+</header>
+
+<div class="banner">
+  <strong>Aviso importante.</strong> Cada sorteo es independiente y todas las combinaciones tienen exactamente la misma
+  probabilidad de salir. Ningún análisis de resultados pasados aumenta esa probabilidad. Esta herramienta aplica criterios
+  estadísticos (frecuencia, atraso, afinidad y estructura de la combinación) únicamente como apoyo para <em>elegir</em> números,
+  con fines informativos y de entretenimiento. Usa la pestaña <strong>Backtest</strong> para comprobar tú mismo el rendimiento
+  frente al azar puro. Juega con responsabilidad.
+</div>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="datos" aria-selected="true">1 · Datos</button>
+  <button role="tab" data-tab="analisis" aria-selected="false">2 · Análisis</button>
+  <button role="tab" data-tab="sugerencias" aria-selected="false">3 · Sugerencias</button>
+  <button role="tab" data-tab="backtest" aria-selected="false">4 · Backtest</button>
+  <button role="tab" data-tab="verificar" aria-selected="false">5 · Verificar</button>
+  <button role="tab" data-tab="acerca" aria-selected="false">Acerca de</button>
+</nav>
+
+<!-- ============================ DATOS ============================ -->
+<section class="tab" id="tab-datos">
+  <div class="card">
+    <h2>Cargar el historial de sorteos</h2>
+    <p class="muted">
+      Fuente de referencia: <strong>Lotería Nacional</strong>. Abre la página de resultados del juego seleccionado y
+      copia los sorteos, o descarga el histórico completo en CSV. Los datos nunca salen de tu equipo:
+    </p>
+    <ul class="tight muted">
+      <li>Resultados Melate Retro: <a id="lnkPage2" href="https://www.loterianacional.gob.mx/MelateRetro/Resultados" target="_blank" rel="noopener">loterianacional.gob.mx/MelateRetro/Resultados</a></li>
+      <li>Resultados Melate: <a id="lnkPage1" href="https://www.loterianacional.gob.mx/Melate/Resultados" target="_blank" rel="noopener">loterianacional.gob.mx/Melate/Resultados</a></li>
+      <li>Histórico CSV del juego seleccionado: <a id="lnkCsv" href="#" target="_blank" rel="noopener"></a></li>
+    </ul>
+
+    <div class="row">
+      <div style="flex:1 1 260px">
+        <label class="fld" for="fileInput">A · Subir archivo CSV</label>
+        <input type="file" id="fileInput" accept=".csv,.txt,text/csv,text/plain">
+      </div>
+      <div style="flex:0 0 auto">
+        <label class="fld">B · Descarga directa</label>
+        <button class="btn ghost" id="btnFetch">Intentar descargar</button>
+      </div>
+      <div style="flex:0 0 auto">
+        <label class="fld">C · Sin datos reales</label>
+        <button class="btn ghost" id="btnDemo">Cargar datos simulados</button>
+      </div>
+    </div>
+    <div class="hint">
+      La descarga directa puede fallar por las reglas CORS del sitio oficial: si ocurre, descarga el CSV manualmente y usa la opción A.
+      La opción C genera sorteos <strong>aleatorios ficticios</strong> sólo para probar la interfaz; no son resultados reales.
+    </div>
+
+    <div class="spacer"></div>
+    <label class="fld" for="pasteArea">D · Pegar datos</label>
+    <textarea id="pasteArea" placeholder="Pega aquí el CSV oficial, el texto copiado de la página de resultados de Lotería Nacional, o un sorteo por línea:&#10;3921,4,10,17,26,42,49&#10;05/01/2025  3 11 24 30 41 55&#10;7-13-19-22-38-44"></textarea>
+    <div class="hint">Al pegar desde la web se ignoran automáticamente fechas, números de concurso e importes de la bolsa.</div>
+    <div class="row tight" style="margin-top:9px">
+      <button class="btn" id="btnPaste">Procesar texto pegado</button>
+      <button class="btn ghost" id="btnClear">Borrar datos de este juego</button>
+    </div>
+    <div class="spacer"></div>
+    <div id="loadStatus" class="status"></div>
+  </div>
+
+  <div class="card">
+    <h2>Estado del conjunto de datos <span id="dsBadge"></span></h2>
+    <div class="kpi" id="dsKpi"></div>
+    <div class="spacer"></div>
+    <h3>Últimos sorteos cargados</h3>
+    <div class="scroll scroll-y"><table id="dsTable"></table></div>
+  </div>
+</section>
+
+<!-- ============================ ANALISIS ============================ -->
+<section class="tab" id="tab-analisis" hidden>
+  <div class="card">
+    <div class="row">
+      <div>
+        <label class="fld" for="winRecent">Ventana “reciente” (nº de sorteos)</label>
+        <input type="number" id="winRecent" min="10" max="500" step="5" value="60">
+      </div>
+      <div>
+        <label class="fld" for="winTotal">Historial a considerar (0 = todo)</label>
+        <input type="number" id="winTotal" min="0" step="50" value="0">
+      </div>
+      <div style="flex:0 0 auto"><button class="btn" id="btnAnalyze">Recalcular</button></div>
+    </div>
+    <div class="hint">El análisis usa los sorteos más recientes del historial cargado. La “ventana reciente” alimenta el componente de números calientes.</div>
+  </div>
+
+  <div class="card"><h2>Resumen estructural</h2><div class="kpi" id="anKpi"></div></div>
+
+  <div class="grid c2">
+    <div class="card">
+      <h2>Frecuencia por número</h2>
+      <div class="row tight" style="margin-bottom:10px">
+        <button class="btn ghost small" data-sortfreq="num">Por número</button>
+        <button class="btn ghost small" data-sortfreq="desc">Más frecuentes</button>
+        <button class="btn ghost small" data-sortfreq="asc">Menos frecuentes</button>
+      </div>
+      <div class="bars scroll-y" id="freqBars"></div>
+    </div>
+    <div class="card">
+      <h2>Atraso (sorteos sin aparecer)</h2>
+      <div class="row tight" style="margin-bottom:10px">
+        <button class="btn ghost small" data-sortdelay="idx">Más atrasados (índice)</button>
+        <button class="btn ghost small" data-sortdelay="num">Por número</button>
+      </div>
+      <div class="scroll scroll-y"><table id="delayTable"></table></div>
+      <div class="hint">Índice de atraso = atraso actual ÷ intervalo medio entre apariciones. Mayor que 1 = lleva más tiempo ausente de lo habitual.</div>
+    </div>
+  </div>
+
+  <div class="grid c2">
+    <div class="card">
+      <h2>Distribución de la suma</h2>
+      <div class="bars" id="sumBars"></div>
+      <div class="hint" id="sumHint"></div>
+    </div>
+    <div class="card">
+      <h2>Pares e impares</h2>
+      <div class="bars" id="parityBars"></div>
+      <div class="spacer"></div>
+      <h2>Bajos y altos</h2>
+      <div class="bars" id="lowHighBars"></div>
+    </div>
+  </div>
+
+  <div class="grid c2">
+    <div class="card">
+      <h2>Distribución por decenas</h2>
+      <div class="bars" id="decadeBars"></div>
+      <div class="spacer"></div>
+      <h2>Terminaciones</h2>
+      <div class="bars" id="endingBars"></div>
+    </div>
+    <div class="card">
+      <h2>Parejas más frecuentes</h2>
+      <div class="scroll scroll-y"><table id="pairTable"></table></div>
+      <div class="hint" id="repeatHint"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ SUGERENCIAS ============================ -->
+<section class="tab" id="tab-sugerencias" hidden>
+  <div class="grid c2">
+    <div class="card">
+      <h2>Estrategia</h2>
+      <div class="row">
+        <div>
+          <label class="fld" for="preset">Preajuste</label>
+          <select id="preset">
+            <option value="equilibrada">Equilibrada (recomendada)</option>
+            <option value="calientes">Números calientes</option>
+            <option value="atrasados">Números atrasados</option>
+            <option value="frios">Números fríos</option>
+            <option value="mixta">Mixta caliente + atrasado</option>
+            <option value="azar">Azar puro (control)</option>
+            <option value="custom">Personalizada</option>
+          </select>
+        </div>
+        <div>
+          <label class="fld" for="nCombos">Combinaciones a generar</label>
+          <input type="number" id="nCombos" min="1" max="50" value="6">
+        </div>
+      </div>
+      <div class="spacer"></div>
+      <div id="weights"></div>
+      <div>
+        <label class="fld" for="wIntensity">Intensidad del sesgo <span id="wIntensityVal" class="muted"></span></label>
+        <input type="range" id="wIntensity" min="0" max="300" value="120">
+        <div class="hint">0 = selección uniforme (azar puro). Valores altos concentran la elección en los números mejor puntuados.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Filtros de la combinación</h2>
+      <div class="row">
+        <div>
+          <label class="fld" for="fSumP">Suma dentro del percentil central</label>
+          <select id="fSumP">
+            <option value="0">Sin filtro</option>
+            <option value="10" selected>80 % central (p10–p90)</option>
+            <option value="20">60 % central (p20–p80)</option>
+            <option value="25">50 % central (p25–p75)</option>
+          </select>
+        </div>
+        <div>
+          <label class="fld" for="fOdd">Impares permitidos</label>
+          <select id="fOdd">
+            <option value="any">Sin filtro</option>
+            <option value="2-4" selected>Entre 2 y 4</option>
+            <option value="3">Exactamente 3</option>
+            <option value="1-5">Entre 1 y 5</option>
+          </select>
+        </div>
+      </div>
+      <div class="spacer"></div>
+      <div class="row">
+        <div>
+          <label class="fld" for="fCons">Máx. números consecutivos</label>
+          <select id="fCons">
+            <option value="6">Sin filtro</option>
+            <option value="2" selected>2</option>
+            <option value="3">3</option>
+            <option value="1">Ninguno</option>
+          </select>
+        </div>
+        <div>
+          <label class="fld" for="fDec">Máx. números por decena</label>
+          <select id="fDec">
+            <option value="6">Sin filtro</option>
+            <option value="2">2</option>
+            <option value="3" selected>3</option>
+            <option value="4">4</option>
+          </select>
+        </div>
+      </div>
+      <div class="spacer"></div>
+      <label style="display:flex;gap:8px;align-items:center;font-size:.87rem">
+        <input type="checkbox" id="fNoHist" checked style="width:auto">
+        Excluir combinaciones que ya salieron en el historial
+      </label>
+      <label style="display:flex;gap:8px;align-items:center;font-size:.87rem;margin-top:6px">
+        <input type="checkbox" id="fUnique" checked style="width:auto">
+        No repetir combinaciones entre las sugerencias
+      </label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Números fijos y excluidos</h2>
+    <p class="hint" style="margin-top:0">Un clic = número <strong>fijo</strong> (siempre incluido). Dos clics = número <strong>excluido</strong>. Tres clics = libre.</p>
+    <div class="sel-nums" id="numPicker"></div>
+    <div class="spacer"></div>
+    <div class="row tight">
+      <button class="btn" id="btnGenerate">Generar sugerencias</button>
+      <button class="btn ghost" id="btnResetPick">Limpiar selección</button>
+      <button class="btn ghost" id="btnCopy">Copiar resultado</button>
+      <button class="btn ghost" id="btnExport">Descargar CSV</button>
+    </div>
+    <div class="spacer"></div>
+    <div id="genStatus" class="status"></div>
+  </div>
+
+  <div class="card">
+    <h2>Sugerencias</h2>
+    <div id="combosOut"><p class="muted">Aún no hay sugerencias. Carga el historial y pulsa <em>Generar sugerencias</em>.</p></div>
+  </div>
+</section>
+
+<!-- ============================ BACKTEST ============================ -->
+<section class="tab" id="tab-backtest" hidden>
+  <div class="card">
+    <h2>Prueba retrospectiva honesta</h2>
+    <p class="muted">
+      Se reservan los últimos <em>N</em> sorteos del historial. Para cada uno se recalcula el análisis <strong>usando sólo los
+      sorteos anteriores</strong>, se generan combinaciones con la estrategia configurada y se cuentan los aciertos contra el
+      resultado real. En paralelo se hace lo mismo con combinaciones totalmente aleatorias. Si ambas columnas se parecen,
+      es exactamente lo que la teoría predice.
+    </p>
+    <div class="row">
+      <div>
+        <label class="fld" for="btN">Sorteos a evaluar</label>
+        <input type="number" id="btN" min="10" max="400" step="10" value="80">
+      </div>
+      <div>
+        <label class="fld" for="btM">Combinaciones por sorteo</label>
+        <input type="number" id="btM" min="1" max="30" value="10">
+      </div>
+      <div style="flex:0 0 auto"><button class="btn" id="btnBacktest">Ejecutar backtest</button></div>
+    </div>
+    <div class="spacer"></div>
+    <div id="btStatus" class="status"></div>
+  </div>
+  <div class="card" id="btResultCard" hidden>
+    <h2>Resultado</h2>
+    <div class="kpi" id="btKpi"></div>
+    <div class="spacer"></div>
+    <h3>Distribución de aciertos por combinación jugada</h3>
+    <div class="scroll"><table id="btTable"></table></div>
+    <div class="hint" id="btNote"></div>
+  </div>
+</section>
+
+<!-- ============================ VERIFICAR ============================ -->
+<section class="tab" id="tab-verificar" hidden>
+  <div class="card">
+    <h2>Verificar aciertos</h2>
+    <p class="muted">Compara tus combinaciones contra un resultado. Una combinación por línea; los números pueden ir separados por espacios, comas o guiones.</p>
+    <div class="row">
+      <div>
+        <label class="fld" for="vfWin">Resultado ganador</label>
+        <input type="text" id="vfWin" placeholder="p. ej. 4 10 17 26 42 49">
+      </div>
+      <div style="flex:0 0 auto">
+        <label class="fld">&nbsp;</label>
+        <button class="btn ghost" id="btnUseLast">Usar último sorteo cargado</button>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <label class="fld" for="vfMine">Mis combinaciones</label>
+    <textarea id="vfMine" placeholder="4 10 17 26 42 49&#10;3, 11, 24, 30, 41, 55"></textarea>
+    <div class="spacer"></div>
+    <div class="row tight">
+      <button class="btn" id="btnVerify">Verificar</button>
+      <button class="btn ghost" id="btnLoadSug">Cargar mis sugerencias</button>
+    </div>
+    <div class="spacer"></div>
+    <div id="vfOut"></div>
+  </div>
+</section>
+
+<!-- ============================ ACERCA ============================ -->
+<section class="tab" id="tab-acerca" hidden>
+  <div class="card">
+    <h2>Cómo funciona</h2>
+    <p>Cada número recibe una puntuación entre 0 y 1 que combina cuatro componentes normalizados, con los pesos que definas:</p>
+    <ul class="tight">
+      <li><strong>Frecuencia histórica</strong> — veces que ha salido en todo el historial considerado.</li>
+      <li><strong>Frecuencia reciente</strong> — apariciones dentro de la ventana reciente (números “calientes”).</li>
+      <li><strong>Atraso</strong> — sorteos transcurridos desde su última aparición dividido entre su intervalo medio.</li>
+      <li><strong>Frío</strong> — el complemento de la frecuencia histórica, para quien prefiere los números rezagados.</li>
+    </ul>
+    <p>
+      La puntuación se eleva a la <em>intensidad del sesgo</em> y se usa como peso en un muestreo aleatorio sin reemplazo.
+      Durante el muestreo, cada candidato recibe además un ajuste de <strong>afinidad</strong>: con qué frecuencia ha
+      coincidido históricamente con los números ya elegidos para esa combinación.
+    </p>
+    <p>
+      Después, la combinación debe superar los <strong>filtros estructurales</strong> (suma dentro del rango histórico habitual,
+      equilibrio par/impar, consecutivos, dispersión por decenas, combinación no repetida). Si no los cumple, se descarta y se
+      genera otra. Por último se calcula un <strong>índice de plausibilidad estructural</strong> (0–100) que mide cuánto se
+      parece la combinación a un sorteo típico de ese juego.
+    </p>
+    <p class="muted">
+      Ese índice <strong>no</strong> es una probabilidad de ganar ni la aumenta: una combinación “atípica” tiene exactamente la
+      misma probabilidad que una “típica”. Sólo describe si el patrón de la combinación es habitual en los resultados pasados
+      (lo cual, dicho sea de paso, influye en cuánta gente más podría jugar esa misma combinación y por tanto en cómo se
+      repartiría un premio compartido).
+    </p>
+  </div>
+  <div class="card">
+    <h2>Juegos soportados</h2>
+    <div class="scroll"><table id="gamesTable"></table></div>
+  </div>
+  <div class="card">
+    <h2>Privacidad y datos</h2>
+    <ul class="tight">
+      <li>Todo se ejecuta en tu navegador. Ningún dato se envía a ningún servidor.</li>
+      <li>El historial cargado se guarda en <code>localStorage</code> para no tener que subirlo cada vez. Puedes borrarlo en la pestaña <em>Datos</em>.</li>
+      <li>Fuente de referencia de los resultados: Lotería Nacional (<a href="https://www.loterianacional.gob.mx/MelateRetro/Resultados" target="_blank" rel="noopener">loterianacional.gob.mx</a>), con Pronósticos para la Asistencia Pública como respaldo para el histórico en CSV.</li>
+      <li>Este proyecto no está afiliado ni respaldado por Lotería Nacional, Pronósticos ni ninguna entidad oficial.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Juego responsable</h2>
+    <p class="muted">
+      La probabilidad de acertar los 6 números del premio mayor es de 1 entre 32 468 436 en Melate (6/56) y 1 entre
+      3 262 623 en Melate Retro (6/39). Juega sólo lo que puedas permitirte perder. Prohibida la participación a menores de edad.
+    </p>
+  </div>
+</section>
+
+</div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   Configuración de juegos
+   ============================================================ */
+const GAMES = {
+  melate:     { id:"melate",     name:"Melate",        pick:6, max:56, extra:"Número adicional",
+                file:"Melate.csv",       page:"https://www.loterianacional.gob.mx/Melate/Resultados" },
+  retro:      { id:"retro",      name:"Melate Retro",  pick:6, max:39, extra:"Número adicional",
+                file:"Melate-Retro.csv", page:"https://www.loterianacional.gob.mx/MelateRetro/Resultados" },
+  revancha:   { id:"revancha",   name:"Revancha",      pick:6, max:56, extra:null,
+                file:"Revancha.csv",     page:"https://www.loterianacional.gob.mx/Melate/Resultados" },
+  revanchita: { id:"revanchita", name:"Revanchita",    pick:6, max:56, extra:null,
+                file:"Revanchita.csv",   page:"https://www.loterianacional.gob.mx/Melate/Resultados" }
+};
+/* Se intentan en orden. Lotería Nacional es la fuente de referencia; Pronósticos
+   sirve el mismo histórico y se conserva como respaldo. */
+const HOSTS = [
+  "https://www.loterianacional.gob.mx/Documentos/Historicos/",
+  "https://loterianacional.gob.mx/Documentos/Historicos/",
+  "https://pronosticos.gob.mx/Documentos/Historicos/"
+];
+const STORE_KEY = "melateSuggester.v1";
+
+/* ============================================================
+   Utilidades
+   ============================================================ */
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const sum = a => a.reduce((x,y)=>x+y, 0);
+const fmt = (v,d=1) => Number.isFinite(v) ? v.toFixed(d) : "—";
+const pad2 = n => String(n).padStart(2,"0");
+const decadeClass = n => "d" + clamp(Math.floor((n-1)/10), 0, 5);
+
+function ballHTML(n, cls=""){
+  return `<span class="ball ${decadeClass(n)} ${cls}">${pad2(n)}</span>`;
+}
+function comboKey(nums){ return nums.slice().sort((a,b)=>a-b).join("-"); }
+
+function percentile(sortedArr, p){
+  if(!sortedArr.length) return NaN;
+  const i = (sortedArr.length - 1) * p;
+  const lo = Math.floor(i), hi = Math.ceil(i);
+  return lo === hi ? sortedArr[lo] : sortedArr[lo] + (sortedArr[hi]-sortedArr[lo]) * (i-lo);
+}
+function mulberry32(seed){
+  let a = seed >>> 0;
+  return function(){
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function bars(items, {alt=false, fmtVal=(v)=>fmt(v,0)}={}){
+  const max = Math.max(1, ...items.map(i=>i.value));
+  return items.map(i => `
+    <div class="bar-row">
+      <span>${i.label}</span>
+      <span class="bar-track"><span class="bar-fill ${alt?"alt":""}" style="width:${(i.value/max*100).toFixed(1)}%"></span></span>
+      <span class="bar-lbl">${fmtVal(i.value, i)}</span>
+    </div>`).join("");
+}
+function table(headers, rows){
+  return `<thead><tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    rows.map(r=>`<tr>${r.map(c=>`<td class="${typeof c === "object" && c.num ? "num" : ""}">${typeof c === "object" ? c.v : c}</td>`).join("")}</tr>`).join("") +
+    `</tbody>`;
+}
+
+/* ============================================================
+   Estado
+   ============================================================ */
+const state = {
+  game: "melate",
+  datasets: {},          // id -> { draws:[{concurso,fecha,nums[],extra}], source, simulated, loadedAt }
+  analysis: null,
+  freqSort: "num",
+  delaySort: "idx",
+  picks: {},             // number -> "fixed" | "excl"
+  lastCombos: []
+};
+
+function loadStore(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw) state.datasets = JSON.parse(raw) || {};
+  }catch(e){ state.datasets = {}; }
+}
+function saveStore(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state.datasets)); }
+  catch(e){ setStatus("loadStatus", "Datos cargados, pero no se pudieron guardar localmente (almacenamiento lleno o restringido).", "err"); }
+}
+const game = () => GAMES[state.game];
+const dataset = () => state.datasets[state.game] || null;
+function setStatus(id, msg, kind=""){
+  const el = document.getElementById(id);
+  if(el){ el.className = "status " + kind; el.textContent = msg; }
+}
+
+/* ============================================================
+   Parseo de datos
+   ============================================================ */
+function splitCSVLine(line, delim){
+  const out = []; let cur = "", q = false;
+  for(let i=0;i<line.length;i++){
+    const c = line[i];
+    if(q){
+      if(c === '"'){ if(line[i+1] === '"'){ cur += '"'; i++; } else q = false; }
+      else cur += c;
+    } else if(c === '"'){ q = true; }
+    else if(c === delim){ out.push(cur); cur = ""; }
+    else cur += c;
+  }
+  out.push(cur);
+  return out.map(s=>s.trim());
+}
+function detectDelim(text){
+  const line = text.split(/\r?\n/).find(l => l.trim()) || "";
+  const counts = [[",", (line.match(/,/g)||[]).length], [";", (line.match(/;/g)||[]).length], ["\t", (line.match(/\t/g)||[]).length]];
+  counts.sort((a,b)=>b[1]-a[1]);
+  return counts[0][1] > 0 ? counts[0][0] : ",";
+}
+function parseDate(s){
+  if(!s) return "";
+  s = String(s).trim();
+  let m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);
+  if(m){
+    let y = +m[3]; if(y < 100) y += y < 50 ? 2000 : 1900;
+    return `${y}-${pad2(+m[2])}-${pad2(+m[1])}`;
+  }
+  m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+  if(m) return `${m[1]}-${pad2(+m[2])}-${pad2(+m[3])}`;
+  return s;
+}
+
+/* Sólo formas inequívocas de fecha: con guiones se exige año de 4 dígitos, porque
+   "7-13-19-22-38-44" es una lista de números, no una fecha. */
+const DATE_RE = /\b\d{4}-\d{1,2}-\d{1,2}\b|\b\d{1,2}[\/.]\d{1,2}[\/.]\d{2,4}\b|\b\d{1,2}-\d{1,2}-\d{4}\b/g;
+const MONEY_RE = /\$\s*[\d.,]+|\b\d{1,3}(?:[.,]\d{3})+(?:[.,]\d+)?\b/g;
+
+/**
+ * Extrae los números de un fragmento de texto (una línea o el bloque de un
+ * concurso copiado de la web oficial). Antes de leer enteros se retiran fechas
+ * e importes, y sólo se aceptan tokens de 1–2 dígitos: los números de estos
+ * juegos nunca pasan de 56, así que concursos, años y bolsas quedan fuera.
+ */
+function extractNums(chunk, g){
+  const clean = chunk.replace(DATE_RE, " ").replace(MONEY_RE, " ");
+  const ints = (clean.match(/\b\d{1,2}\b/g) || []).map(Number).filter(n => n >= 1 && n <= g.max);
+  const valid = w => new Set(w).size === g.pick;
+  // Pasada 1: ventana ascendente (los resultados oficiales se publican ordenados).
+  for(let s = 0; s <= ints.length - g.pick; s++){
+    const w = ints.slice(s, s + g.pick);
+    if(valid(w) && w.every((v,i) => i === 0 || v > w[i-1])) return { nums: w, after: ints[s + g.pick] };
+  }
+  // Pasada 2: cualquier ventana de números distintos.
+  for(let s = 0; s <= ints.length - g.pick; s++){
+    const w = ints.slice(s, s + g.pick);
+    if(valid(w)) return { nums: w, after: ints[s + g.pick] };
+  }
+  return null;
+}
+
+/**
+ * Analiza texto CSV oficial, texto libre (un sorteo por línea) o el texto
+ * copiado de la página de resultados de Lotería Nacional, donde cada concurso
+ * ocupa varias líneas. Devuelve {draws, errors, skipped}.
+ */
+function parseDraws(text, g){
+  const lines = text.replace(/^﻿/, "").split(/\r?\n/).filter(l => l.trim());
+  if(!lines.length) return { draws: [], errors: ["El texto está vacío."], skipped: 0 };
+
+  const delim = detectDelim(text);
+  let header = null, cols = null;
+  const first = splitCSVLine(lines[0], delim).map(s => s.toUpperCase().replace(/\s+/g,""));
+  if(first.some(c => /^R\d$/.test(c)) || first.includes("CONCURSO")){
+    header = first;
+    cols = {
+      concurso: header.findIndex(c => c === "CONCURSO"),
+      fecha:    header.findIndex(c => c === "FECHA" || c === "FECHASORTEO"),
+      r:        [1,2,3,4,5,6,7].map(i => header.indexOf("R"+i))
+    };
+  }
+
+  const draws = [];
+  let skipped = 0;
+  const errors = [];
+
+  for(let li = header ? 1 : 0; li < lines.length; li++){
+    const raw = lines[li];
+    const cells = splitCSVLine(raw, delim);
+    let nums = null, extra = null, concurso = "", fecha = "";
+
+    if(cols){
+      const picked = [];
+      for(let i = 0; i < g.pick; i++){
+        const ci = cols.r[i];
+        const v = ci >= 0 ? parseInt(cells[ci], 10) : NaN;
+        if(Number.isInteger(v)) picked.push(v);
+      }
+      if(picked.length === g.pick) nums = picked;
+      if(cols.r[6] >= 0){
+        const e = parseInt(cells[cols.r[6]], 10);
+        if(Number.isInteger(e)) extra = e;
+      }
+      if(cols.concurso >= 0) concurso = cells[cols.concurso] || "";
+      if(cols.fecha >= 0) fecha = parseDate(cells[cols.fecha]);
+    }
+
+    if(!nums){
+      const hit = extractNums(raw, g);
+      if(hit){
+        nums = hit.nums;
+        if(Number.isInteger(hit.after)) extra = hit.after;
+        concurso = concurso || readConcurso(raw);
+        fecha = fecha || readFecha(raw);
+      }
+    }
+
+    if(!nums){ skipped++; continue; }
+    const bad = nums.filter(n => !(n >= 1 && n <= g.max));
+    if(bad.length || new Set(nums).size !== g.pick){ skipped++; continue; }
+
+    draws.push({ concurso: String(concurso||""), fecha: fecha||"", nums: nums.slice().sort((a,b)=>a-b), extra });
+  }
+
+  // Respaldo para texto copiado de la web: cada concurso ocupa varias líneas,
+  // así que se trocea el texto por la palabra "concurso" y se lee cada bloque.
+  if(draws.length < 2 && /concurso/i.test(text)){
+    const chunks = text.split(/(?=concurso)/i);
+    const block = [];
+    for(const ch of chunks){
+      const hit = extractNums(ch, g);
+      if(!hit) continue;
+      block.push({
+        concurso: readConcurso(ch),
+        fecha: readFecha(ch),
+        nums: hit.nums.slice().sort((a,b)=>a-b),
+        extra: Number.isInteger(hit.after) ? hit.after : null
+      });
+    }
+    if(block.length > draws.length) return { draws: block, errors: [], skipped: chunks.length - block.length };
+  }
+
+  if(!draws.length) errors.push(`No se reconoció ningún sorteo válido para ${g.name} (${g.pick} números del 1 al ${g.max}). Verifica que los datos correspondan a este juego.`);
+  return { draws, errors, skipped };
+}
+
+function readConcurso(s){
+  const m = s.match(/concurso\D{0,12}(\d{3,6})/i) || s.match(/\b(\d{4,5})\b/);
+  return m ? m[1] : "";
+}
+function readFecha(s){
+  const m = s.match(DATE_RE);
+  return m ? parseDate(m[0]) : "";
+}
+
+/** Ordena cronológicamente (más antiguo primero) y elimina duplicados por concurso. */
+function normalizeDraws(draws){
+  const seen = new Set();
+  const out = [];
+  for(const d of draws){
+    const key = d.concurso ? "c" + d.concurso : (d.fecha ? "f" + d.fecha + comboKey(d.nums) : "n" + comboKey(d.nums) + out.length);
+    if(seen.has(key)) continue;
+    seen.add(key);
+    out.push(d);
+  }
+  const num = d => parseInt(d.concurso, 10);
+  const allNum = out.every(d => Number.isInteger(num(d)));
+  if(allNum) out.sort((a,b)=>num(a)-num(b));
+  else if(out.every(d => d.fecha)) out.sort((a,b)=> a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0);
+  return out;
+}
+
+function setDataset(draws, source, simulated){
+  const norm = normalizeDraws(draws);
+  state.datasets[state.game] = {
+    draws: norm, source, simulated: !!simulated, loadedAt: new Date().toISOString()
+  };
+  saveStore();
+  state.analysis = null;
+  renderDataset();
+  runAnalysis();
+}
+
+/* ============================================================
+   Motor de análisis
+   ============================================================ */
+function analyze(draws, g, recentWindow){
+  const N = draws.length;
+  const M = g.max, K = g.pick;
+  const count = new Array(M+1).fill(0);
+  const lastSeen = new Array(M+1).fill(-1);
+  const gaps = Array.from({length:M+1}, ()=>[]);
+  const pair = Array.from({length:M+1}, ()=> new Array(M+1).fill(0));
+  const sums = [], oddCounts = new Array(K+1).fill(0), lowCounts = new Array(K+1).fill(0);
+  const decades = new Array(Math.ceil(M/10)).fill(0);
+  const endings = new Array(10).fill(0);
+  const comboSet = new Set();
+  let repeatFromPrev = 0, consecutiveDraws = 0;
+  const half = Math.ceil(M/2);
+
+  draws.forEach((d, i) => {
+    const nums = d.nums;
+    comboSet.add(comboKey(nums));
+    let odd = 0, low = 0, cons = 0;
+    for(let a = 0; a < nums.length; a++){
+      const n = nums[a];
+      count[n]++;
+      if(lastSeen[n] >= 0) gaps[n].push(i - lastSeen[n]);
+      lastSeen[n] = i;
+      if(n % 2) odd++;
+      if(n <= half) low++;
+      decades[Math.floor((n-1)/10)]++;
+      endings[n % 10]++;
+      for(let b = a+1; b < nums.length; b++){ pair[n][nums[b]]++; pair[nums[b]][n]++; }
+      if(a > 0 && nums[a] === nums[a-1] + 1) cons++;
+    }
+    if(cons > 0) consecutiveDraws++;
+    sums.push(sum(nums));
+    oddCounts[odd]++; lowCounts[low]++;
+    if(i > 0){
+      const prev = new Set(draws[i-1].nums);
+      repeatFromPrev += nums.filter(n => prev.has(n)).length;
+    }
+  });
+
+  const rw = clamp(recentWindow, 1, N);
+  const recent = new Array(M+1).fill(0);
+  draws.slice(N - rw).forEach(d => d.nums.forEach(n => recent[n]++));
+
+  const expected = N * K / M;
+  const stats = [];
+  for(let n = 1; n <= M; n++){
+    const delay = lastSeen[n] >= 0 ? (N - 1 - lastSeen[n]) : N;
+    const avgGap = gaps[n].length ? sum(gaps[n]) / gaps[n].length : (count[n] ? N / count[n] : N);
+    stats.push({
+      n,
+      count: count[n],
+      pct: N ? count[n] / N * 100 : 0,
+      recent: recent[n],
+      recentPct: rw ? recent[n] / rw * 100 : 0,
+      delay,
+      avgGap,
+      overdue: (delay + 1) / (avgGap + 1),
+      dev: expected ? (count[n] - expected) / expected * 100 : 0
+    });
+  }
+
+  const norm = (key) => {
+    const vals = stats.map(s => s[key]);
+    const mn = Math.min(...vals), mx = Math.max(...vals);
+    const span = mx - mn;
+    const map = new Array(M+1).fill(0.5);
+    stats.forEach(s => { map[s.n] = span > 0 ? (s[key] - mn) / span : 0.5; });
+    return map;
+  };
+  const normalized = { freq: norm("count"), recent: norm("recent"), overdue: norm("overdue") };
+
+  const sortedSums = sums.slice().sort((a,b)=>a-b);
+  const meanSum = sums.length ? sum(sums)/sums.length : 0;
+  const sdSum = sums.length ? Math.sqrt(sum(sums.map(s => (s-meanSum)**2)) / sums.length) : 1;
+
+  let maxPair = 0;
+  const pairList = [];
+  for(let a = 1; a <= M; a++) for(let b = a+1; b <= M; b++){
+    if(pair[a][b] > 0){ pairList.push({a, b, c: pair[a][b]}); if(pair[a][b] > maxPair) maxPair = pair[a][b]; }
+  }
+  pairList.sort((x,y)=>y.c-x.c);
+
+  return {
+    N, g, recentWindow: rw, stats, normalized, pair, maxPair,
+    topPairs: pairList.slice(0, 40),
+    sums, sortedSums, meanSum, sdSum,
+    sumP: { p05:percentile(sortedSums,.05), p10:percentile(sortedSums,.10), p20:percentile(sortedSums,.20),
+            p25:percentile(sortedSums,.25), p75:percentile(sortedSums,.75), p80:percentile(sortedSums,.80),
+            p90:percentile(sortedSums,.90), p95:percentile(sortedSums,.95) },
+    oddCounts, lowCounts, decades, endings, comboSet,
+    repeatAvg: N > 1 ? repeatFromPrev / (N-1) : 0,
+    consecutivePct: N ? consecutiveDraws / N * 100 : 0,
+    lastDraw: draws[N-1] || null
+  };
+}
+
+/* ============================================================
+   Generador
+   ============================================================ */
+function readWeights(){
+  return {
+    freq:    +($("#wFreq")?.value ?? 35),
+    recent:  +($("#wRecent")?.value ?? 25),
+    overdue: +($("#wOverdue")?.value ?? 25),
+    cold:    +($("#wCold")?.value ?? 0),
+    affinity:+($("#wAffinity")?.value ?? 15),
+    intensity: +($("#wIntensity")?.value ?? 120) / 100
+  };
+}
+const PRESETS = {
+  equilibrada:{freq:35,recent:25,overdue:25,cold:0,affinity:15,intensity:120},
+  calientes:  {freq:30,recent:60,overdue:0, cold:0,affinity:10,intensity:170},
+  atrasados:  {freq:5, recent:0, overdue:80,cold:0,affinity:15,intensity:170},
+  frios:      {freq:0, recent:0, overdue:20,cold:70,affinity:10,intensity:170},
+  mixta:      {freq:15,recent:35,overdue:35,cold:0,affinity:15,intensity:150},
+  azar:       {freq:0, recent:0, overdue:0, cold:0,affinity:0, intensity:0}
+};
+
+function baseScores(an, w){
+  const M = an.g.max;
+  const tot = w.freq + w.recent + w.overdue + w.cold;
+  const out = new Array(M+1).fill(0.5);
+  for(let n = 1; n <= M; n++){
+    if(tot <= 0){ out[n] = 0.5; continue; }
+    out[n] = (w.freq   * an.normalized.freq[n]
+            + w.recent * an.normalized.recent[n]
+            + w.overdue* an.normalized.overdue[n]
+            + w.cold   * (1 - an.normalized.freq[n])) / tot;
+  }
+  return out;
+}
+
+function sampleCombo(an, base, w, rng, pool, fixed){
+  const chosen = fixed.slice();
+  const avail = pool.filter(n => !chosen.includes(n));
+  const wAff = clamp(w.affinity / 100, 0, 1);
+  while(chosen.length < an.g.pick && avail.length){
+    const weights = avail.map(n => {
+      let s = base[n];
+      if(wAff > 0 && chosen.length && an.maxPair > 0){
+        let aff = 0;
+        for(const c of chosen) aff += an.pair[n][c] / an.maxPair;
+        aff /= chosen.length;
+        s = (1 - wAff) * s + wAff * aff;
+      }
+      return Math.pow(0.04 + s, 1 + w.intensity * 2.5);
+    });
+    const total = sum(weights);
+    let r = rng() * total, idx = 0;
+    for(; idx < weights.length - 1; idx++){ r -= weights[idx]; if(r <= 0) break; }
+    chosen.push(avail[idx]);
+    avail.splice(idx, 1);
+  }
+  return chosen.sort((a,b)=>a-b);
+}
+
+function readFilters(an){
+  const p = +$("#fSumP").value;
+  let sumMin = -Infinity, sumMax = Infinity;
+  if(p === 10){ sumMin = an.sumP.p10; sumMax = an.sumP.p90; }
+  else if(p === 20){ sumMin = an.sumP.p20; sumMax = an.sumP.p80; }
+  else if(p === 25){ sumMin = an.sumP.p25; sumMax = an.sumP.p75; }
+  const odd = $("#fOdd").value;
+  let oddMin = 0, oddMax = an.g.pick;
+  if(odd === "2-4"){ oddMin = 2; oddMax = 4; }
+  else if(odd === "3"){ oddMin = 3; oddMax = 3; }
+  else if(odd === "1-5"){ oddMin = 1; oddMax = 5; }
+  return {
+    sumMin, sumMax, oddMin, oddMax,
+    maxCons: +$("#fCons").value,
+    maxDec: +$("#fDec").value,
+    noHist: $("#fNoHist").checked,
+    unique: $("#fUnique").checked
+  };
+}
+
+function passesFilters(nums, an, f, usedKeys){
+  const s = sum(nums);
+  if(s < f.sumMin || s > f.sumMax) return false;
+  const odd = nums.filter(n => n % 2).length;
+  if(odd < f.oddMin || odd > f.oddMax) return false;
+  let run = 1, maxRun = 1;
+  for(let i = 1; i < nums.length; i++){
+    if(nums[i] === nums[i-1] + 1){ run++; maxRun = Math.max(maxRun, run); } else run = 1;
+  }
+  if(maxRun > f.maxCons) return false;
+  const dec = {};
+  for(const n of nums){ const d = Math.floor((n-1)/10); dec[d] = (dec[d]||0)+1; if(dec[d] > f.maxDec) return false; }
+  const key = comboKey(nums);
+  if(f.noHist && an.comboSet.has(key)) return false;
+  if(f.unique && usedKeys.has(key)) return false;
+  return true;
+}
+
+/** Índice de plausibilidad estructural, 0–100. No es probabilidad de ganar. */
+function plausibility(nums, an){
+  const s = sum(nums);
+  const z = an.sdSum > 0 ? (s - an.meanSum) / an.sdSum : 0;
+  const sumScore = Math.exp(-(z*z)/2);
+
+  const odd = nums.filter(n => n % 2).length;
+  const maxOdd = Math.max(1, ...an.oddCounts);
+  const parScore = an.oddCounts[odd] / maxOdd;
+
+  const half = Math.ceil(an.g.max/2);
+  const low = nums.filter(n => n <= half).length;
+  const maxLow = Math.max(1, ...an.lowCounts);
+  const lowScore = an.lowCounts[low] / maxLow;
+
+  // Afinidad medida contra el número de coincidencias esperado por azar para una
+  // pareja concreta: 0,5 = lo normal, >0,5 = parejas que han coincidido más de la cuenta.
+  let aff = 0, pairs = 0;
+  for(let a = 0; a < nums.length; a++) for(let b = a+1; b < nums.length; b++){ aff += an.pair[nums[a]][nums[b]]; pairs++; }
+  const expPair = an.N * (an.g.pick*(an.g.pick-1)/2) / (an.g.max*(an.g.max-1)/2);
+  const affScore = (pairs && expPair > 0) ? clamp((aff / pairs) / expPair / 2, 0, 1) : 0.5;
+
+  const gapsOK = nums.slice(1).map((n,i)=> n - nums[i]);
+  const spread = (nums[nums.length-1] - nums[0]) / (an.g.max - 1);
+  const spreadScore = Math.exp(-Math.pow((spread - 0.78) / 0.28, 2) / 2);
+
+  const score = 100 * (0.30*sumScore + 0.20*parScore + 0.15*lowScore + 0.20*affScore + 0.15*spreadScore);
+  return { score, sumScore, parScore, lowScore, affScore, spreadScore, s, odd, low, maxGap: Math.max(...gapsOK) };
+}
+
+function generate(an, opts){
+  const g = an.g;
+  const w = opts.weights;
+  const f = opts.filters;
+  const rng = opts.rng || Math.random;
+  const base = baseScores(an, w);
+
+  const fixed = opts.fixed.filter(n => n >= 1 && n <= g.max).slice(0, g.pick);
+  const excluded = new Set(opts.excluded);
+  const pool = [];
+  for(let n = 1; n <= g.max; n++) if(!excluded.has(n) && !fixed.includes(n)) pool.push(n);
+  if(pool.length + fixed.length < g.pick) return { combos: [], error: "Has excluido demasiados números: no quedan suficientes para formar una combinación." };
+
+  const usedKeys = new Set();
+  const combos = [];
+  const MAX_TRIES = opts.maxTries || 4000;
+  let tries = 0, rejected = 0;
+
+  while(combos.length < opts.count && tries < MAX_TRIES){
+    tries++;
+    const nums = sampleCombo(an, base, w, rng, pool, fixed);
+    if(nums.length !== g.pick) break;
+    if(!passesFilters(nums, an, f, usedKeys)){ rejected++; continue; }
+    usedKeys.add(comboKey(nums));
+    const pl = plausibility(nums, an);
+    const meanScore = sum(nums.map(n => base[n])) / nums.length;
+    combos.push({ nums, pl, meanScore, extra: suggestExtra(an, nums, base, rng) });
+  }
+  combos.sort((a,b)=> b.pl.score - a.pl.score);
+  return { combos, tries, rejected, relaxed: combos.length < opts.count };
+}
+
+function suggestExtra(an, nums, base, rng){
+  if(!an.g.extra) return null;
+  const cand = [];
+  for(let n = 1; n <= an.g.max; n++) if(!nums.includes(n)) cand.push(n);
+  const weights = cand.map(n => Math.pow(0.05 + base[n], 2));
+  const total = sum(weights);
+  let r = rng() * total, i = 0;
+  for(; i < weights.length - 1; i++){ r -= weights[i]; if(r <= 0) break; }
+  return cand[i];
+}
+
+/* ============================================================
+   Render — Datos
+   ============================================================ */
+function renderGameSelect(){
+  $("#gameSel").innerHTML = Object.values(GAMES)
+    .map(g => `<option value="${g.id}">${g.name} — ${g.pick} de ${g.max}</option>`).join("");
+  $("#gameSel").value = state.game;
+}
+function renderLinks(){
+  const g = game(), url = HOSTS[0] + g.file;
+  const a = $("#lnkCsv");
+  a.href = url; a.textContent = g.file + " (" + g.name + ")";
+}
+function renderDataset(){
+  const ds = dataset(), g = game();
+  const badge = $("#dsBadge");
+  if(!ds){
+    badge.innerHTML = `<span class="tag">sin datos</span>`;
+    $("#dsKpi").innerHTML = `<div><b>0</b><span>Sorteos</span></div>`;
+    $("#dsTable").innerHTML = "";
+    return;
+  }
+  badge.innerHTML = ds.simulated
+    ? `<span class="tag sim">datos simulados</span>`
+    : `<span class="tag ok">${ds.draws.length} sorteos</span>`;
+
+  const first = ds.draws[0], last = ds.draws[ds.draws.length-1];
+  $("#dsKpi").innerHTML = `
+    <div><b>${ds.draws.length}</b><span>Sorteos</span></div>
+    <div><b>${first?.concurso || "—"}</b><span>Primer concurso</span></div>
+    <div><b>${last?.concurso || "—"}</b><span>Último concurso</span></div>
+    <div><b>${last?.fecha || "—"}</b><span>Última fecha</span></div>
+    <div><b>${g.pick}/${g.max}</b><span>Formato</span></div>`;
+
+  const rows = ds.draws.slice(-25).reverse().map(d => [
+    d.concurso || "—", d.fecha || "—",
+    `<span class="balls">${d.nums.map(n=>ballHTML(n,"sm")).join("")}</span>`,
+    d.extra != null ? `<span class="balls">${ballHTML(d.extra,"sm extra")}</span>` : "—",
+    {num:true, v:sum(d.nums)}
+  ]);
+  $("#dsTable").innerHTML = table(["Concurso","Fecha","Números", g.extra || "Extra","Suma"], rows);
+}
+
+/* ============================================================
+   Render — Análisis
+   ============================================================ */
+function runAnalysis(){
+  const ds = dataset();
+  if(!ds || !ds.draws.length){ state.analysis = null; renderAnalysis(); return; }
+  const total = +$("#winTotal").value || 0;
+  const draws = total > 0 ? ds.draws.slice(-total) : ds.draws;
+  state.analysis = analyze(draws, game(), +$("#winRecent").value || 60);
+  renderAnalysis();
+}
+
+function renderAnalysis(){
+  const an = state.analysis;
+  const empty = `<p class="muted">Carga primero el historial en la pestaña <em>Datos</em>.</p>`;
+  if(!an){
+    ["anKpi","freqBars","delayTable","sumBars","parityBars","lowHighBars","decadeBars","endingBars","pairTable"]
+      .forEach(id => { const el = document.getElementById(id); if(el) el.innerHTML = empty; });
+    $("#sumHint").textContent = ""; $("#repeatHint").textContent = "";
+    return;
+  }
+  const g = an.g;
+
+  $("#anKpi").innerHTML = `
+    <div><b>${an.N}</b><span>Sorteos analizados</span></div>
+    <div><b>${fmt(an.meanSum,1)}</b><span>Suma media</span></div>
+    <div><b>${Math.round(an.sumP.p10)}–${Math.round(an.sumP.p90)}</b><span>Suma p10–p90</span></div>
+    <div><b>${fmt(an.repeatAvg,2)}</b><span>Repetidos del sorteo previo</span></div>
+    <div><b>${fmt(an.consecutivePct,0)} %</b><span>Sorteos con consecutivos</span></div>
+    <div><b>${fmt(an.N*g.pick/g.max,1)}</b><span>Apariciones esperadas por nº</span></div>`;
+
+  // Frecuencia
+  let fs = an.stats.slice();
+  if(state.freqSort === "desc") fs.sort((a,b)=> b.count-a.count || a.n-b.n);
+  else if(state.freqSort === "asc") fs.sort((a,b)=> a.count-b.count || a.n-b.n);
+  $("#freqBars").innerHTML = bars(fs.map(s => ({
+    label: ballHTML(s.n, "sm"), value: s.count, pct: s.pct, dev: s.dev
+  })), { fmtVal: (v,i)=> `${v} · ${i.dev>=0?"+":""}${fmt(i.dev,0)}%` });
+
+  // Atraso
+  let dsx = an.stats.slice();
+  if(state.delaySort === "idx") dsx.sort((a,b)=> b.overdue - a.overdue);
+  else dsx.sort((a,b)=> a.n - b.n);
+  $("#delayTable").innerHTML = table(
+    ["Nº","Atraso","Media","Índice","Recientes"],
+    dsx.map(s => [
+      `<span class="balls">${ballHTML(s.n,"sm")}</span>`,
+      {num:true, v:s.delay}, {num:true, v:fmt(s.avgGap,1)},
+      {num:true, v:fmt(s.overdue,2)}, {num:true, v:s.recent}
+    ])
+  );
+
+  // Suma (histograma en 12 tramos)
+  const mn = Math.min(...an.sums), mx = Math.max(...an.sums);
+  const BINS = 12, step = Math.max(1, Math.ceil((mx-mn+1)/BINS));
+  const hist = new Array(BINS).fill(0);
+  an.sums.forEach(s => { hist[clamp(Math.floor((s-mn)/step),0,BINS-1)]++; });
+  $("#sumBars").innerHTML = bars(hist.map((v,i)=>({ label: `${mn+i*step}`, value: v })),
+    { alt:true, fmtVal: v => `${v} (${fmt(v/an.N*100,0)}%)` });
+  $("#sumHint").textContent =
+    `Suma mínima ${mn} · máxima ${mx} · media ${fmt(an.meanSum,1)} · desviación ${fmt(an.sdSum,1)}. ` +
+    `El 80 % central de los sorteos suma entre ${Math.round(an.sumP.p10)} y ${Math.round(an.sumP.p90)}.`;
+
+  $("#parityBars").innerHTML = bars(an.oddCounts.map((v,i)=>({ label:`${i}i`, value:v })),
+    { fmtVal: v => `${v} (${fmt(v/an.N*100,0)}%)` });
+  $("#lowHighBars").innerHTML = bars(an.lowCounts.map((v,i)=>({ label:`${i}b`, value:v })),
+    { alt:true, fmtVal: v => `${v} (${fmt(v/an.N*100,0)}%)` });
+
+  $("#decadeBars").innerHTML = bars(an.decades.map((v,i)=>({
+    label: `${i*10+1}-${Math.min((i+1)*10, g.max)}`, value: v
+  })), { fmtVal: v => `${v}` });
+  $("#endingBars").innerHTML = bars(an.endings.map((v,i)=>({ label:`…${i}`, value:v })), { alt:true });
+
+  $("#pairTable").innerHTML = table(["Pareja","Veces","Esperado"],
+    an.topPairs.slice(0,25).map(p => {
+      const exp = an.N * (g.pick*(g.pick-1)/2) / (g.max*(g.max-1)/2);
+      return [
+        `<span class="balls">${ballHTML(p.a,"sm")}${ballHTML(p.b,"sm")}</span>`,
+        {num:true, v:p.c}, {num:true, v:fmt(exp,1)}
+      ];
+    }));
+  $("#repeatHint").textContent =
+    `En promedio ${fmt(an.repeatAvg,2)} números se repiten del sorteo inmediato anterior ` +
+    `(el valor esperado por azar es ${fmt(g.pick*g.pick/g.max,2)}).`;
+}
+
+/* ============================================================
+   Render — Sugerencias
+   ============================================================ */
+const WEIGHT_DEFS = [
+  ["wFreq","Frecuencia histórica"],
+  ["wRecent","Frecuencia reciente (calientes)"],
+  ["wOverdue","Atraso"],
+  ["wCold","Fríos (poco frecuentes)"],
+  ["wAffinity","Afinidad entre números"]
+];
+function renderWeightSliders(){
+  $("#weights").innerHTML = WEIGHT_DEFS.map(([id,label]) => `
+    <div style="margin-bottom:9px">
+      <label class="fld" for="${id}">${label} <span class="muted" id="${id}Val"></span></label>
+      <input type="range" id="${id}" min="0" max="100" value="0">
+    </div>`).join("");
+  WEIGHT_DEFS.forEach(([id]) => {
+    $("#"+id).addEventListener("input", () => { $("#preset").value = "custom"; updateWeightLabels(); });
+  });
+  $("#wIntensity").addEventListener("input", () => { $("#preset").value = "custom"; updateWeightLabels(); });
+  applyPreset("equilibrada");
+}
+function updateWeightLabels(){
+  WEIGHT_DEFS.forEach(([id]) => { const v = $("#"+id).value; $("#"+id+"Val").textContent = v + " %"; });
+  const iv = +$("#wIntensity").value;
+  $("#wIntensityVal").textContent = iv === 0 ? "(uniforme)" : (iv/100).toFixed(2) + "×";
+}
+function applyPreset(name){
+  const p = PRESETS[name];
+  if(!p) return;
+  $("#wFreq").value = p.freq; $("#wRecent").value = p.recent; $("#wOverdue").value = p.overdue;
+  $("#wCold").value = p.cold; $("#wAffinity").value = p.affinity; $("#wIntensity").value = p.intensity;
+  updateWeightLabels();
+}
+
+function renderNumPicker(){
+  const g = game();
+  const html = [];
+  for(let n = 1; n <= g.max; n++){
+    const st = state.picks[n];
+    html.push(`<button type="button" data-n="${n}" class="${st === "fixed" ? "fixed" : st === "excl" ? "excl" : ""}">${pad2(n)}</button>`);
+  }
+  $("#numPicker").innerHTML = html.join("");
+}
+
+function renderCombos(res){
+  const out = $("#combosOut");
+  if(!res || !res.combos.length){
+    out.innerHTML = `<p class="muted">No se pudo generar ninguna combinación con los filtros actuales. Relaja los filtros o revisa los números excluidos.</p>`;
+    return;
+  }
+  const g = game();
+  out.innerHTML = res.combos.map((c, i) => `
+    <div class="combo">
+      <div class="combo-head">
+        <span class="tag">Sugerencia ${i+1}</span>
+        <span class="tag">Índice estructural ${fmt(c.pl.score,0)}/100</span>
+      </div>
+      <div class="balls">
+        ${c.nums.map(n=>ballHTML(n)).join("")}
+        ${c.extra != null ? `<span class="muted" style="margin:0 4px">+</span>${ballHTML(c.extra,"extra")}` : ""}
+      </div>
+      <div class="combo-meta">
+        <span>Suma <strong>${c.pl.s}</strong></span>
+        <span>${c.pl.odd} impares / ${g.pick - c.pl.odd} pares</span>
+        <span>${c.pl.low} bajos / ${g.pick - c.pl.low} altos</span>
+        <span>Salto máx. ${c.pl.maxGap}</span>
+        <span>Afinidad ${fmt(c.pl.affScore*100,0)}%</span>
+      </div>
+    </div>`).join("");
+}
+
+function comboText(){
+  return state.lastCombos.map(c =>
+    c.nums.map(pad2).join(" - ") + (c.extra != null ? `  (+${pad2(c.extra)})` : "")
+  ).join("\n");
+}
+
+/* ============================================================
+   Backtest
+   ============================================================ */
+function runBacktest(){
+  const ds = dataset();
+  if(!ds || ds.draws.length < 120){
+    setStatus("btStatus", "Se necesitan al menos 120 sorteos en el historial para un backtest con sentido.", "err");
+    return;
+  }
+  const nEval = clamp(+$("#btN").value || 80, 10, 400);
+  const mPer  = clamp(+$("#btM").value || 10, 1, 30);
+  const g = game();
+  const draws = ds.draws;
+  const start = Math.max(60, draws.length - nEval);
+  const realN = draws.length - start;
+
+  setStatus("btStatus", `Ejecutando ${realN} sorteos × ${mPer} combinaciones…`, "");
+  $("#btnBacktest").disabled = true;
+
+  setTimeout(() => {
+    const w = readWeights();
+    const rng = mulberry32(20260730);
+    const histStrat = new Array(g.pick+1).fill(0);
+    const histRand  = new Array(g.pick+1).fill(0);
+    let played = 0;
+
+    for(let t = start; t < draws.length; t++){
+      const past = draws.slice(0, t);
+      const an = analyze(past, g, +$("#winRecent").value || 60);
+      const f = readFilters(an);
+      const res = generate(an, {
+        weights: w, filters: f, count: mPer, rng,
+        fixed: [], excluded: [], maxTries: mPer * 200
+      });
+      const actual = new Set(draws[t].nums);
+      res.combos.forEach(c => {
+        histStrat[c.nums.filter(n => actual.has(n)).length]++;
+        played++;
+      });
+      for(let k = 0; k < res.combos.length; k++){
+        const pool = []; for(let n = 1; n <= g.max; n++) pool.push(n);
+        const pick = [];
+        for(let i = 0; i < g.pick; i++) pick.push(pool.splice(Math.floor(rng()*pool.length), 1)[0]);
+        histRand[pick.filter(n => actual.has(n)).length]++;
+      }
+    }
+
+    const meanOf = h => { const tot = sum(h); return tot ? sum(h.map((v,i)=>v*i)) / tot : 0; };
+    const totS = sum(histStrat), totR = sum(histRand);
+    const theo = k => {
+      const C = (n,r) => { let x = 1; for(let i = 0; i < r; i++) x = x * (n-i) / (i+1); return x; };
+      return C(g.pick,k) * C(g.max-g.pick, g.pick-k) / C(g.max, g.pick);
+    };
+
+    $("#btKpi").innerHTML = `
+      <div><b>${realN}</b><span>Sorteos evaluados</span></div>
+      <div><b>${played}</b><span>Combinaciones jugadas</span></div>
+      <div><b>${fmt(meanOf(histStrat),3)}</b><span>Aciertos medios · estrategia</span></div>
+      <div><b>${fmt(meanOf(histRand),3)}</b><span>Aciertos medios · azar</span></div>
+      <div><b>${fmt(g.pick*g.pick/g.max,3)}</b><span>Aciertos medios · teoría</span></div>`;
+
+    const rows = [];
+    for(let k = 0; k <= g.pick; k++){
+      rows.push([
+        `<strong>${k}</strong>`,
+        {num:true, v:histStrat[k]}, {num:true, v:totS ? fmt(histStrat[k]/totS*100,2)+" %" : "—"},
+        {num:true, v:histRand[k]},  {num:true, v:totR ? fmt(histRand[k]/totR*100,2)+" %" : "—"},
+        {num:true, v:fmt(theo(k)*100,2)+" %"}
+      ]);
+    }
+    $("#btTable").innerHTML = table(
+      ["Aciertos","Estrategia (nº)","Estrategia (%)","Azar (nº)","Azar (%)","Teórico (%)"], rows);
+
+    const diff = meanOf(histStrat) - meanOf(histRand);
+    $("#btNote").textContent =
+      `Diferencia de aciertos medios frente al azar: ${diff >= 0 ? "+" : ""}${fmt(diff,3)}. ` +
+      `Con esta cantidad de muestras, cualquier diferencia menor a ~0,05 es ruido estadístico. ` +
+      `Que la estrategia no supere al azar es el resultado esperado: el sorteo no tiene memoria.`;
+
+    $("#btResultCard").hidden = false;
+    setStatus("btStatus", "Backtest completado.", "ok");
+    $("#btnBacktest").disabled = false;
+  }, 30);
+}
+
+/* ============================================================
+   Verificación
+   ============================================================ */
+function parseNumList(line, g){
+  const ints = (line.match(/\d+/g) || []).map(Number).filter(n => n >= 1 && n <= g.max);
+  return Array.from(new Set(ints)).slice(0, g.pick);
+}
+function runVerify(){
+  const g = game();
+  const win = parseNumList($("#vfWin").value, g);
+  if(win.length !== g.pick){
+    $("#vfOut").innerHTML = `<p class="status err">Introduce ${g.pick} números válidos (1–${g.max}) como resultado ganador.</p>`;
+    return;
+  }
+  const set = new Set(win);
+  const lines = $("#vfMine").value.split(/\r?\n/).filter(l => l.trim());
+  if(!lines.length){
+    $("#vfOut").innerHTML = `<p class="status err">Introduce al menos una combinación.</p>`;
+    return;
+  }
+  const rows = lines.map((l, i) => {
+    const nums = parseNumList(l, g);
+    if(nums.length !== g.pick) return [`${i+1}`, `<span class="status err">línea no válida</span>`, "—"];
+    const hits = nums.filter(n => set.has(n));
+    return [
+      `${i+1}`,
+      `<span class="balls">${nums.map(n => ballHTML(n, set.has(n) ? "sm" : "sm extra")).join("")}</span>`,
+      {num:true, v:`<strong>${hits.length}</strong>`}
+    ];
+  });
+  const best = Math.max(0, ...rows.map(r => typeof r[2] === "object" ? parseInt(String(r[2].v).replace(/\D/g,""),10)||0 : 0));
+  $("#vfOut").innerHTML =
+    `<div class="balls" style="margin-bottom:10px"><span class="muted" style="margin-right:6px">Ganador:</span>${win.sort((a,b)=>a-b).map(n=>ballHTML(n)).join("")}</div>` +
+    `<div class="scroll"><table>${table(["#","Combinación","Aciertos"], rows)}</table></div>` +
+    `<p class="hint">Mejor resultado: ${best} acierto(s)${best === g.pick ? " — ¡premio mayor!" : ""}. Los números marcados con contorno no coincidieron.</p>`;
+}
+
+/* ============================================================
+   Datos simulados (NO son resultados reales)
+   ============================================================ */
+function makeDemo(g, n=900){
+  const rng = mulberry32(1337 + g.max);
+  const draws = [];
+  const start = new Date(2016, 0, 6);
+  for(let i = 0; i < n; i++){
+    const pool = []; for(let k = 1; k <= g.max; k++) pool.push(k);
+    const nums = [];
+    for(let k = 0; k < g.pick; k++) nums.push(pool.splice(Math.floor(rng()*pool.length), 1)[0]);
+    const extra = pool[Math.floor(rng()*pool.length)];
+    const d = new Date(start.getTime() + i * 3.5 * 86400000);
+    draws.push({
+      concurso: String(3000 + i),
+      fecha: `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`,
+      nums: nums.sort((a,b)=>a-b), extra
+    });
+  }
+  return draws;
+}
+
+/* ============================================================
+   Eventos
+   ============================================================ */
+function switchTab(name){
+  $$("nav.tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+  $$("section.tab").forEach(s => { s.hidden = s.id !== "tab-" + name; });
+}
+
+function handleParsed(text, source){
+  const g = game();
+  const { draws, errors, skipped } = parseDraws(text, g);
+  if(!draws.length){
+    setStatus("loadStatus", errors.join(" ") || "No se reconoció ningún sorteo.", "err");
+    return;
+  }
+  setDataset(draws, source, false);
+  setStatus("loadStatus",
+    `Se cargaron ${draws.length} sorteos de ${g.name}${skipped ? ` (${skipped} líneas ignoradas)` : ""}. Fuente: ${source}.`, "ok");
+}
+
+function wire(){
+  $$("nav.tabs button").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+  $("#gameSel").addEventListener("change", e => {
+    state.game = e.target.value;
+    state.picks = {}; state.lastCombos = []; state.analysis = null;
+    renderNumPicker(); renderLinks(); renderDataset(); runAnalysis();
+    $("#combosOut").innerHTML = `<p class="muted">Aún no hay sugerencias para ${game().name}.</p>`;
+    setStatus("loadStatus", "", "");
+  });
+
+  $("#fileInput").addEventListener("change", e => {
+    const f = e.target.files[0];
+    if(!f) return;
+    const r = new FileReader();
+    r.onload = () => handleParsed(String(r.result), f.name);
+    r.onerror = () => setStatus("loadStatus", "No se pudo leer el archivo.", "err");
+    r.readAsText(f, "utf-8");
+  });
+
+  $("#btnPaste").addEventListener("click", () => {
+    const t = $("#pasteArea").value.trim();
+    if(!t){ setStatus("loadStatus", "El área de texto está vacía.", "err"); return; }
+    handleParsed(t, "texto pegado");
+  });
+
+  $("#btnFetch").addEventListener("click", async () => {
+    const g = game();
+    let lastErr = "";
+    for(const host of HOSTS){
+      const url = host + g.file;
+      setStatus("loadStatus", "Descargando " + url + " …", "");
+      try{
+        const r = await fetch(url, { cache: "no-store" });
+        if(!r.ok) throw new Error("HTTP " + r.status);
+        handleParsed(await r.text(), url);
+        return;
+      }catch(err){ lastErr = err.message; }
+    }
+    setStatus("loadStatus",
+      `No se pudo descargar automáticamente desde ninguna de las direcciones oficiales (${lastErr}). Es lo habitual: los sitios oficiales ` +
+      `no permiten peticiones desde otra página (CORS), y si abriste este archivo con doble clic el navegador bloquea las descargas externas. ` +
+      `Abre ${HOSTS[0] + g.file} en una pestaña, guarda el archivo y súbelo con la opción A; o copia los resultados desde ${g.page} y pégalos en la opción D.`,
+      "err");
+  });
+
+  $("#btnDemo").addEventListener("click", () => {
+    const g = game();
+    setDataset(makeDemo(g), "generador interno", true);
+    setStatus("loadStatus",
+      `Cargados 900 sorteos SIMULADOS de ${g.name}. Son números aleatorios ficticios para probar la interfaz, no resultados reales.`, "err");
+  });
+
+  $("#btnClear").addEventListener("click", () => {
+    if(!dataset()) return;
+    if(!confirm(`¿Borrar el historial cargado de ${game().name}?`)) return;
+    delete state.datasets[state.game];
+    saveStore();
+    state.analysis = null;
+    renderDataset(); renderAnalysis();
+    setStatus("loadStatus", "Historial borrado.", "");
+  });
+
+  $("#btnAnalyze").addEventListener("click", runAnalysis);
+  $$("[data-sortfreq]").forEach(b => b.addEventListener("click", () => { state.freqSort = b.dataset.sortfreq; renderAnalysis(); }));
+  $$("[data-sortdelay]").forEach(b => b.addEventListener("click", () => { state.delaySort = b.dataset.sortdelay; renderAnalysis(); }));
+
+  $("#preset").addEventListener("change", e => { if(e.target.value !== "custom") applyPreset(e.target.value); });
+
+  $("#numPicker").addEventListener("click", e => {
+    const b = e.target.closest("button[data-n]");
+    if(!b) return;
+    const n = +b.dataset.n;
+    const cur = state.picks[n];
+    if(!cur) state.picks[n] = "fixed";
+    else if(cur === "fixed") state.picks[n] = "excl";
+    else delete state.picks[n];
+    renderNumPicker();
+  });
+  $("#btnResetPick").addEventListener("click", () => { state.picks = {}; renderNumPicker(); });
+
+  $("#btnGenerate").addEventListener("click", () => {
+    if(!state.analysis){
+      setStatus("genStatus", "Primero carga el historial en la pestaña Datos.", "err");
+      return;
+    }
+    const an = state.analysis, g = game();
+    const fixed = Object.keys(state.picks).filter(n => state.picks[n] === "fixed").map(Number);
+    const excluded = Object.keys(state.picks).filter(n => state.picks[n] === "excl").map(Number);
+    if(fixed.length > g.pick){
+      setStatus("genStatus", `Has fijado ${fixed.length} números y sólo caben ${g.pick}.`, "err");
+      return;
+    }
+    const res = generate(an, {
+      weights: readWeights(), filters: readFilters(an),
+      count: clamp(+$("#nCombos").value || 6, 1, 50),
+      fixed, excluded
+    });
+    if(res.error){ setStatus("genStatus", res.error, "err"); return; }
+    state.lastCombos = res.combos;
+    renderCombos(res);
+    const ds = dataset();
+    setStatus("genStatus",
+      `${res.combos.length} combinaciones generadas a partir de ${an.N} sorteos${ds?.simulated ? " SIMULADOS" : ""}. ` +
+      `${res.rejected} candidatas descartadas por los filtros.` +
+      (res.relaxed ? " No se alcanzó el total pedido: los filtros son muy restrictivos." : ""),
+      ds?.simulated ? "err" : "ok");
+  });
+
+  $("#btnCopy").addEventListener("click", async () => {
+    if(!state.lastCombos.length){ setStatus("genStatus", "No hay sugerencias que copiar.", "err"); return; }
+    const txt = comboText();
+    try{ await navigator.clipboard.writeText(txt); setStatus("genStatus", "Sugerencias copiadas al portapapeles.", "ok"); }
+    catch(e){
+      const ta = document.createElement("textarea");
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); setStatus("genStatus", "Sugerencias copiadas.", "ok"); }
+      catch(_){ setStatus("genStatus", "El navegador bloqueó el portapapeles.", "err"); }
+      ta.remove();
+    }
+  });
+
+  $("#btnExport").addEventListener("click", () => {
+    if(!state.lastCombos.length){ setStatus("genStatus", "No hay sugerencias que exportar.", "err"); return; }
+    const g = game();
+    const head = ["#", ...Array.from({length:g.pick}, (_,i)=>"N"+(i+1)), g.extra ? "Adicional" : null, "Suma", "IndiceEstructural"]
+      .filter(Boolean).join(",");
+    const body = state.lastCombos.map((c,i)=>
+      [i+1, ...c.nums, ...(g.extra ? [c.extra ?? ""] : []), c.pl.s, Math.round(c.pl.score)].join(",")).join("\n");
+    const blob = new Blob(["﻿" + head + "\n" + body], { type:"text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `sugerencias-${g.id}-${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  });
+
+  $("#btnBacktest").addEventListener("click", runBacktest);
+
+  $("#btnUseLast").addEventListener("click", () => {
+    const an = state.analysis;
+    if(!an || !an.lastDraw){ setStatus("genStatus", "No hay historial cargado.", "err"); return; }
+    $("#vfWin").value = an.lastDraw.nums.map(pad2).join(" ");
+  });
+  $("#btnLoadSug").addEventListener("click", () => {
+    if(!state.lastCombos.length) return;
+    $("#vfMine").value = state.lastCombos.map(c => c.nums.map(pad2).join(" ")).join("\n");
+  });
+  $("#btnVerify").addEventListener("click", runVerify);
+}
+
+function renderGamesTable(){
+  const C = (n,r) => { let x = 1; for(let i = 0; i < r; i++) x = x * (n-i) / (i+1); return Math.round(x); };
+  $("#gamesTable").innerHTML = table(["Juego","Formato","Combinaciones posibles","Prob. premio mayor"],
+    Object.values(GAMES).map(g => {
+      const c = C(g.max, g.pick);
+      return [g.name, `${g.pick} de ${g.max}`, {num:true, v:c.toLocaleString("es-MX")}, {num:true, v:"1 en " + c.toLocaleString("es-MX")}];
+    }));
+}
+
+/* ============================================================
+   Arranque
+   ============================================================ */
+loadStore();
+renderGameSelect();
+renderWeightSliders();
+renderNumPicker();
+renderGamesTable();
+wire();
+renderLinks();
+renderDataset();
+runAnalysis();
+if(dataset()) setStatus("loadStatus", `Historial recuperado del almacenamiento local: ${dataset().draws.length} sorteos.`, "ok");
+</script>
+</body>
+</html>
